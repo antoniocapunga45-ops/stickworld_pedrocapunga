@@ -1,0 +1,16 @@
+// node render.js <ep> [--stills t1,t2|--sheet n] [--fps 30] [--scale 1] [--crf 17]
+const{createCanvas}=require('./lib/core');const{spawn,execFileSync}=require('child_process');const fs=require('fs'),path=require('path'),os=require('os');
+const a=process.argv.slice(2),ep=a[0],opt=(k,d)=>{const i=a.indexOf('--'+k);return i<0?d:a[i+1]};
+const film=require('./episodes/'+ep+'/film.js');const fps=+opt('fps',film.fps),sc=+opt('scale',1),N=Math.round(film.dur*fps),dir=path.join(__dirname,'episodes',ep,'tmp');fs.mkdirSync(dir,{recursive:true});
+const W=film.W,H=film.H;
+if(opt('stills')||opt('sheet')){const ts=opt('stills')?opt('stills').split(',').map(Number):Array.from({length:+opt('sheet')},(_,i)=>(i+.5)*film.dur/+opt('sheet'));const col=+opt('cols',ts.length>4?4:2),tw=+opt('tw',ts.length>12?480:640),th=tw*H/W,rows=Math.ceil(ts.length/col);const S=createCanvas(col*tw,rows*th),x=S.getContext('2d'),k=createCanvas(W,H),kx=k.getContext('2d');
+  ts.forEach((t,i)=>{film.frame(kx,t);x.drawImage(k,(i%col)*tw,(i/col|0)*th,tw,th);x.fillStyle='rgba(0,0,0,.7)';x.fillRect((i%col)*tw,(i/col|0)*th,64,22);x.fillStyle='#fff';x.font='16px Baloo';x.fillText(t.toFixed(2),(i%col)*tw+6,(i/col|0)*th+16)});fs.writeFileSync(opt('out','/tmp/sheet.png'),S.toBuffer('image/png'));process.exit()}
+fs.writeFileSync(path.join(__dirname,'episodes',ep,'audio.json'),JSON.stringify(film.audio()));
+if(opt('worker')){ // fatia de fotogramas -> ffmpeg proprio
+  const[i0,i1]=opt('worker').split('-').map(Number);const out=path.join(dir,`p${String(i0).padStart(6,'0')}.mp4`);
+  const ff=spawn('ffmpeg',['-v','error','-y','-f','rawvideo','-pix_fmt','rgba','-s',`${W}x${H}`,'-r',fps,'-i','-',...(sc!==1?['-vf',`scale=${W*sc}:-2`]:[]),'-c:v','libx264','-preset',opt('preset','veryfast'),'-crf',opt('crf','17'),'-pix_fmt','yuv420p','-threads','2','-g',fps*2,out],{stdio:['pipe','inherit','inherit']});
+  (async()=>{const k=createCanvas(W,H),x=k.getContext('2d');for(let i=i0;i<i1;i++){film.frame(x,i/fps);const b=Buffer.from(k.data());if(!ff.stdin.write(b))await new Promise(r=>ff.stdin.once('drain',r))}ff.stdin.end();ff.on('close',c=>process.exit(c))})()}
+else{const n=+opt('jobs',os.cpus().length),T=Date.now(),chunks=[];// cortar por planos para nao cozinhar cenarios duas vezes
+  const load=Array.from({length:n},()=>0);let i=0;const size=Math.ceil(N/(n*3));for(;i<N;i+=size)chunks.push([i,Math.min(N,i+size)]);for(const f of fs.readdirSync(dir))fs.unlinkSync(path.join(dir,f));
+  const run=()=>{const c=chunks.shift();if(!c)return Promise.resolve();return new Promise((r,j)=>{const p=spawn(process.execPath,[__filename,ep,'--worker',c.join('-'),...a.slice(1)],{stdio:'inherit'});p.on('close',k=>k?j(Error('worker '+k)):r())}).then(run)};
+  Promise.all(Array.from({length:n},run)).then(()=>{const l=path.join(dir,'l.txt');fs.writeFileSync(l,fs.readdirSync(dir).filter(f=>f.endsWith('.mp4')).sort().map(f=>`file '${f}'`).join('\n'));const o=path.join(__dirname,'episodes',ep,'video.mp4');execFileSync('ffmpeg',['-v','error','-y','-f','concat','-safe','0','-i',l,'-c','copy',o]);const s=(Date.now()-T)/1000;console.log(`${N} fotogramas em ${s.toFixed(1)}s = ${(N/s).toFixed(0)} fps (${(N/fps/s).toFixed(2)}x tempo real) -> ${o}`)})}

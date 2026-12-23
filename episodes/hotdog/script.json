@@ -1,0 +1,84 @@
+{
+ "title": "The Last Hot Dog",
+ "voices": {
+  "narrator": {
+   "voice": "am_michael",
+   "speed": 0.98
+  },
+  "milo": {
+   "voice": "am_puck",
+   "speed": 0.95,
+   "pitch": 2.5
+  },
+  "zoe": {
+   "voice": "af_heart",
+   "speed": 0.98,
+   "pitch": 1.5
+  }
+ },
+ "lines": [
+  {
+   "id": "n1",
+   "who": "narrator",
+   "say": "Milo had one dollar left."
+  },
+  {
+   "id": "n2",
+   "who": "narrator",
+   "say": "Just enough, for the last hot dog in town."
+  },
+  {
+   "id": "m1",
+   "who": "milo",
+   "say": "Finally!",
+   "speed": 0.85
+  },
+  {
+   "id": "m2a",
+   "who": "milo",
+   "say": "No. No, no, no!",
+   "speed": 0.85
+  },
+  {
+   "id": "m2b",
+   "who": "milo",
+   "say": "Don't look at me like that!",
+   "speed": 0.92
+  },
+  {
+   "id": "m3",
+   "who": "milo",
+   "say": "Fine! Take it!",
+   "speed": 0.8
+  },
+  {
+   "id": "n3",
+   "who": "narrator",
+   "say": "And then... he stole his hat.",
+   "speed": 1.1
+  },
+  {
+   "id": "m4",
+   "who": "milo",
+   "say": "Hey! My hat!",
+   "speed": 0.9
+  },
+  {
+   "id": "z1",
+   "who": "zoe",
+   "say": "Biscuit! You found him!"
+  },
+  {
+   "id": "m5",
+   "who": "milo",
+   "say": "Five thousand dollars?!",
+   "speed": 0.85
+  },
+  {
+   "id": "n4",
+   "who": "narrator",
+   "say": "Best dollar he ever spent.",
+   "speed": 0.92
+  }
+ ]
+}

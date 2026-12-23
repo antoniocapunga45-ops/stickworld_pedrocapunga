@@ -1,0 +1,16 @@
+{"title":"The Suitcase","voices":{"narrator":{"voice":"am_michael","speed":0.98},"kito":{"voice":"am_puck","speed":0.95,"pitch":2.5},"zeca":{"voice":"am_fenrir","speed":0.98,"pitch":1.5},"mario":{"voice":"bm_george","speed":1.0,"pitch":-1.5},"cop":{"voice":"am_onyx","speed":0.95,"pitch":-1},"maya":{"voice":"af_bella","speed":1.0,"pitch":1.5}},
+"lines":[
+{"id":"n1","who":"narrator","say":"One day, Kito and Zeca found a suitcase.","tts":"One day, Keetoe and Zekka, found a suitcase."},
+{"id":"k1","who":"kito","say":"Zeca... look at that!","tts":"Zekka! Look at that!","speed":0.92},
+{"id":"z1","who":"zeca","say":"We're gonna be rich!"},
+{"id":"k2","who":"kito","say":"It's full of money!","speed":0.9},
+{"id":"m1","who":"mario","say":"Hey! That's my suitcase!"},
+{"id":"c1","who":"cop","say":"Freeze, kids!","speed":0.85},
+{"id":"n2","who":"narrator","say":"So... they did the smart thing."},
+{"id":"k3","who":"kito","say":"Run!","speed":0.75},
+{"id":"z2","who":"zeca","say":"Wait for me!"},
+{"id":"y1","who":"maya","say":"Smile! You're on Prank TV!"},
+{"id":"k4","who":"kito","say":"What?","speed":0.85},
+{"id":"y2","who":"maya","say":"And you won a thousand dollars!"},
+{"id":"n3","who":"narrator","say":"They never touched a strange suitcase again."},
+{"id":"z3","who":"zeca","say":"Uh... Kito?","tts":"Uh, Keetoe?","speed":0.85}]}

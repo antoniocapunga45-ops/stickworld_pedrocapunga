@@ -1,0 +1,6 @@
+numpy
+scipy
+soundfile
+onnxruntime
+phonemizer-fork
+espeakng-loader

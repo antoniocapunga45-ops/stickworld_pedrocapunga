@@ -1,0 +1,9 @@
+node_modules/
+__pycache__/
+# modelo de voz (325 MB): descarregado pelo setup.sh
+assets/voice/model.onnx
+# ficheiros intermedios: refeitos por render.js e lib/sound.py
+episodes/*/video.mp4
+episodes/*/mix.wav
+episodes/*/raw.wav
+episodes/*/tmp/

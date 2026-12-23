@@ -1,0 +1,17 @@
+// stage.js - um plano (shot): cenario em cache + camara + actores + efeitos + luz
+const C=require('./core');const{createCanvas,Pen,tr,lerp,clamp,smooth,noise,TAU,PI}=C;const W0=require('./world');
+class Shot{constructor(o,W=1920,H=1080){Object.assign(this,{time:'day',set:'street',cam:[[0,{x:0,y:-250,z:1}]],...o});this.W=W;this.H=H}
+  camAt(t){const c={x:0,y:-250,z:1,r:0,...tr(this.cam,t)};if(typeof this.follow==='function'){const f=this.follow(t);Object.assign(c,f)}c.x+=noise(t*.5,31)*3;c.y+=noise(t*.45,57)*3;for(const s of this.shake||[]){const u=t-s[0],d=s[2]||.35;if(u>=0&&u<d){const a=(s[1]||14)*(1-u/d)**2;c.x+=Math.sin(u*95)*a;c.y+=Math.cos(u*80)*a}}return c}
+  bake(){const{W,H}=this,T=W0.TIME[this.time],S=W0.SETS[this.set];const N=Math.ceil(this.dur*20);const cams=[];for(let i=0;i<=N;i++)cams.push(this.camAt(i/20));const zm=Math.max(...cams.map(c=>c.z));
+    this.skyC=createCanvas(W,H);W0.sky(this.skyC.getContext('2d'),W,H,T,0,this.sunX||.5,this.hor||.72);
+    this.L=S.layers.filter(l=>!(this.skip||[]).includes(l)).map(l=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,zM=0;for(const c of cams){const z=1+(c.z-1)*lerp(.45,1,l.p),cx=c.x*l.p;zM=Math.max(zM,z);x0=Math.min(x0,cx-W/2/z);x1=Math.max(x1,cx+W/2/z);y0=Math.min(y0,this.ly(c,l)-H/2/z);y1=Math.max(y1,this.ly(c,l)+H/2/z)}x0-=20;x1+=20;y0-=20;y1+=20;
+      const q=Math.min(zM,1.6)*(this.blur?.6:1),w=Math.ceil((x1-x0)*q),h=Math.ceil((y1-y0)*q);const cv=createCanvas(w,h),c=cv.getContext('2d');c.scale(q,q);c.translate(-x0,-y0);const b=new W0.Brush(c,this.time,l.d);l.draw(b,x0,x1);let out=cv;const bl=(this.blur||0)*q+(l.blur||0);if(bl>.5){out=createCanvas(w,h);const d=out.getContext('2d');d.filter=`blur(${bl}px)`;d.drawImage(cv,0,0)}return{cv:out,x0,y0,q,l}});
+    if(T.grade||this.vig!==0){this.gr=createCanvas(W,H);const g=this.gr.getContext('2d');if(T.grade){const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,T.grade[0]);k.addColorStop(1,T.grade[1]);g.fillStyle=k;g.fillRect(0,0,W,H)}const v=g.createRadialGradient(W/2,H/2,H*.55,W/2,H/2,H*1.08);v.addColorStop(0,'rgba(20,10,50,0)');v.addColorStop(1,'rgba(20,10,50,.2)');g.fillStyle=v;g.fillRect(0,0,W,H)}return this}
+  ly(c,l){return lerp(-250,c.y,lerp(.5,1,l.p))}
+  render(ctx,t){if(!this.L)this.bake();const{W,H}=this,c=this.camAt(t);ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(this.skyC,0,0);if(c.r){ctx.translate(W/2,H/2);ctx.rotate(c.r);ctx.scale(1+Math.abs(c.r)*1.2,1+Math.abs(c.r)*1.2);ctx.translate(-W/2,-H/2)}const base=ctx.getTransform();
+    const lay=l=>{const z=1+(c.z-1)*lerp(.45,1,l.l.p);ctx.setTransform(base);const dx=W/2+(l.x0-c.x*l.l.p)*z,dy=H/2+(l.y0-this.ly(c,l.l))*z,k=z/l.q;const sx=Math.max(0,-dx/k),sy=Math.max(0,-dy/k),sw=Math.min(l.cv.width-sx,W/k+2),sh=Math.min(l.cv.height-sy,H/k+2);if(sw>0&&sh>0)ctx.drawImage(l.cv,sx,sy,sw,sh,dx+sx*k,dy+sy*k,sw*k,sh*k)};
+    for(const l of this.L)if(!l.l.fg)lay(l);
+    ctx.setTransform(base);ctx.translate(W/2,H/2);ctx.scale(c.z,c.z);ctx.translate(-c.x,-c.y);const G=new Pen(ctx);this.world=ctx.getTransform();
+    if(this.under)this.under(G,t,c,this);for(const a of(this.actors||[]).map(a=>[a,typeof a.y==='function'?0:tr(a.z!==undefined?a.z:a.y||0,t)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0]))if((a.from===undefined||t>=a.from)&&(a.to===undefined||t<a.to))a.draw(G,t);
+    if(this.over)this.over(G,t,c,this);for(const l of this.L)if(l.l.fg)lay(l);ctx.setTransform(1,0,0,1,0,0);if(this.gr)ctx.drawImage(this.gr,0,0);if(this.screen)this.screen(G,t,this)}}
+module.exports={Shot};
